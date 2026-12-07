@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lộ trình Linux Labs</title>
+<style>
+:root {
+  --bg: #f6f7f9; --surface: #ffffff; --surface-2: #f0f2f5; --border: #e2e5ea;
+  --text: #1b1f24; --muted: #5d6673; --accent: #2563eb; --accent-soft: #e6eefc;
+  --ok: #15803d; --ok-soft: #e3f4e8; --warn: #b45309;
+  --t-learn: #2563eb; --t-inc: #c2410c; --t-lab: #7c3aed; --t-quiz: #0f766e;
+  --t-review: #a16207; --t-prep: #475569; --t-rest: #64748b; --t-project: #be185d;
+  --radius: 12px; --shadow: 0 1px 2px rgba(0,0,0,.05), 0 2px 8px rgba(0,0,0,.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1216; --surface: #171b21; --surface-2: #1e232b; --border: #2a313b;
+    --text: #e6e9ee; --muted: #9aa4b2; --accent: #60a5fa; --accent-soft: #1b2b45;
+    --ok: #4ade80; --ok-soft: #15301f; --warn: #fbbf24;
+    --t-learn: #60a5fa; --t-inc: #fb923c; --t-lab: #a78bfa; --t-quiz: #2dd4bf;
+    --t-review: #facc15; --t-prep: #94a3b8; --t-rest: #94a3b8; --t-project: #f472b6;
+    --shadow: none;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1216; --surface: #171b21; --surface-2: #1e232b; --border: #2a313b;
+  --text: #e6e9ee; --muted: #9aa4b2; --accent: #60a5fa; --accent-soft: #1b2b45;
+  --ok: #4ade80; --ok-soft: #15301f; --warn: #fbbf24;
+  --t-learn: #60a5fa; --t-inc: #fb923c; --t-lab: #a78bfa; --t-quiz: #2dd4bf;
+  --t-review: #facc15; --t-prep: #94a3b8; --t-rest: #94a3b8; --t-project: #f472b6;
+  --shadow: none;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+.wrap { max-width: 920px; margin: 0 auto; padding: 24px 16px 64px; }
+header h1 { margin: 0 0 4px; font-size: 26px; letter-spacing: -.01em; }
+header p { margin: 0; color: var(--muted); }
+header a { color: var(--accent); }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 20px 0; }
+.toolbar label { color: var(--muted); font-size: 14px; display: flex; gap: 8px; align-items: center; }
+input[type="date"], button, select {
+  font: inherit; font-size: 14px; color: var(--text); background: var(--surface);
+  border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px;
+}
+button { cursor: pointer; }
+button:hover { background: var(--surface-2); }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.spacer { flex: 1; }
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 12px; margin-bottom: 20px; }
+@media (max-width: 680px) { .grid { grid-template-columns: 1fr; } }
+.today { padding: 18px; border-left: 4px solid var(--accent); }
+.today .eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.today h2 { margin: 4px 0 8px; font-size: 18px; }
+.today .task { font-size: 16px; margin: 0 0 12px; }
+.stats { padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+.stat-big { font-size: 32px; font-weight: 700; line-height: 1; }
+.stat-sub { color: var(--muted); font-size: 13px; }
+.bar { height: 8px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--ok); border-radius: 99px; transition: width .3s; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600;
+  padding: 2px 8px; border-radius: 99px; border: 1px solid currentColor; white-space: nowrap;
+}
+.legend .chip { cursor: pointer; background: var(--surface); }
+.legend .chip.off { opacity: .35; }
+.t-learn { color: var(--t-learn); } .t-inc { color: var(--t-inc); } .t-lab { color: var(--t-lab); }
+.t-quiz { color: var(--t-quiz); } .t-review { color: var(--t-review); } .t-prep { color: var(--t-prep); }
+.t-rest { color: var(--t-rest); } .t-project { color: var(--t-project); }
+.phase { margin: 28px 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+details.week { margin-bottom: 10px; overflow: hidden; }
+details.week > summary {
+  list-style: none; cursor: pointer; padding: 14px 16px;
+  display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center;
+}
+details.week > summary::-webkit-details-marker { display: none; }
+.wk-num {
+  width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+  background: var(--surface-2); font-weight: 700; font-size: 14px;
+}
+.week.current .wk-num { background: var(--accent); color: #fff; }
+.week.complete .wk-num { background: var(--ok-soft); color: var(--ok); }
+.wk-title { font-weight: 650; }
+.wk-meta { color: var(--muted); font-size: 13px; }
+.wk-meta a { color: var(--accent); }
+.wk-prog { font-size: 13px; color: var(--muted); text-align: right; min-width: 52px; }
+.wk-body { border-top: 1px solid var(--border); padding: 6px 8px 12px; }
+.wk-goal { margin: 8px 8px 10px; padding: 10px 12px; background: var(--surface-2); border-radius: 8px; font-size: 14px; }
+.wk-goal b { color: var(--muted); font-weight: 600; }
+.day {
+  display: grid; grid-template-columns: 28px 36px 1fr; gap: 8px; align-items: start;
+  padding: 10px 8px; border-radius: 8px;
+}
+.day:hover { background: var(--surface-2); }
+.day.is-today { background: var(--accent-soft); }
+.day.hidden { display: none; }
+.day input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--ok); cursor: pointer; }
+.day .dname { font-weight: 650; font-size: 13px; color: var(--muted); padding-top: 1px; }
+.day .dtext { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+.day.done .dtext span.txt { color: var(--muted); text-decoration: line-through; }
+.day .date { font-size: 12px; color: var(--muted); }
+code { font: 13px ui-monospace, SFMono-Regular, Consolas, monospace; background: var(--surface-2); padding: 0 4px; border-radius: 4px; }
+textarea {
+  width: calc(100% - 16px); margin: 8px 8px 0; min-height: 70px; resize: vertical;
+  font: 13px/1.5 ui-monospace, Consolas, monospace; color: var(--text);
+  background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
+}
+.notes-label { margin: 10px 8px 0; font-size: 12px; color: var(--muted); }
+.tips { padding: 16px 18px; margin-top: 28px; }
+.tips h3 { margin: 0 0 8px; font-size: 15px; }
+.tips ul { margin: 0; padding-left: 20px; }
+.tips li { margin: 4px 0; }
+footer { margin-top: 24px; color: var(--muted); font-size: 12px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Lộ trình Linux Labs</h1>
+    <p>Lộ trình 9 tuần (cộng 2 tuần dự án) theo
+      <a href="https://linux.rafael-gross.com/" target="_blank" rel="noopener">linux.rafael-gross.com</a>.
+      Thứ 2–6 học 60–90 phút, thứ 7 học 2–3 giờ, chủ nhật ôn nhẹ.</p>
+  </header>
+
+  <div class="toolbar">
+    <label>Ngày bắt đầu (thứ 2 của tuần 0)
+      <input type="date" id="start">
+    </label>
+    <span class="spacer"></span>
+    <label><input type="checkbox" id="hideDone"> Ẩn ngày đã xong</label>
+    <button id="exportBtn">Xuất tiến độ</button>
+    <button id="importBtn">Nhập</button>
+    <input type="file" id="importFile" accept="application/json" hidden>
+    <button id="resetBtn">Xoá tiến độ</button>
+  </div>
+
+  <div class="grid">
+    <section class="card today" id="today"></section>
+    <section class="card stats" id="stats"></section>
+  </div>
+
+  <div class="legend" id="legend"></div>
+  <div id="weeks"></div>
+
+  <section class="card tips">
+    <h3>Nguyên tắc để theo được đến hết</h3>
+    <ul>
+      <li>Bị trễ thì dời cả lộ trình lùi lại (đổi ngày bắt đầu), <b>đừng bỏ qua phần lab</b>.</li>
+      <li>Mỗi tối dành 5 phút ghi 3 lệnh mới và một câu "khi nào thì dùng" vào ô ghi chú của tuần.</li>
+      <li>Chụp snapshot VM trước mỗi lab dễ làm hỏng máy (boot, fstab, LVM).</li>
+      <li>Ở phần sự cố, che đáp án và tự đoán lệnh kiểm tra trước rồi mới xem.</li>
+    </ul>
+  </section>
+
+  <footer>Tiến độ lưu trong trình duyệt này. Dùng "Xuất tiến độ" để sao lưu hoặc chuyển sang máy khác.</footer>
+</div>
+
+<script>
+const SITE = 'https://linux.rafael-gross.com/modules/';
+const TYPES = {
+  learn:   'Learn',
+  inc:     'Sự cố',
+  lab:     'Lab',
+  quiz:    'Quiz',
+  review:  'Ôn tập',
+  prep:    'Chuẩn bị',
+  project: 'Dự án',
+  rest:    'Nghỉ',
+};
+const DAY_NAMES = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+
+const PHASES = {
+  0: 'Chuẩn bị',
+  1: 'Giai đoạn 1 · Nền tảng vận hành',
+  4: 'Giai đoạn 2 · Hạ tầng',
+  7: 'Giai đoạn 3 · Bảo mật và container',
+  10: 'Dự án tổng kết (không bắt buộc)',
+};
+
+const WEEKS = [
+  { title: 'Chuẩn bị môi trường', slug: null,
+    goal: 'Có 2 VM (Rocky 9 và Ubuntu 24.04) kèm đĩa phụ và snapshot sạch, ôn xong kiến thức nền.',
+    days: [
+      [['prep'], 'Cài VirtualBox hoặc Hyper-V, tải ISO Rocky Linux 9 và Ubuntu 24.04'],
+      [['prep'], 'Cài VM Rocky, thêm 3 đĩa ảo 2 GB, chụp snapshot "clean"'],
+      [['prep'], 'Cài VM Ubuntu, thêm đĩa và chụp snapshot tương tự'],
+      [['review'], 'Ôn nền: `grep`, `find`, pipe, `chmod`/`chown`, `vi`'],
+      [['lab'], 'Viết script bash kiểm tra dung lượng đĩa, cảnh báo khi vượt 80%'],
+      [['prep'], 'Lướt qua trang chủ và cấu trúc một module, tạo cheat sheet cá nhân'],
+      [['rest'], 'Nghỉ'],
+    ] },
+  { title: 'Hệ thống thư mục', slug: 'filesystem',
+    goal: 'Tự xử lý được 2 tình huống: hết inode khi đĩa vẫn còn trống, và lỗi 403 do thư mục cha có quyền 0700.',
+    days: [
+      [['learn'], 'L1: cây thư mục theo vai trò (`/usr` `/etc` `/var` `/run` `/proc` `/sys`)'],
+      [['learn'], 'L2: lớp cấu hình và drop-in, `.rpmnew`, `rpm -V`, `dpkg --verify` · L3: `/run`, `/tmp`, tmpfiles'],
+      [['learn'], 'L4: `/proc`, `/sys`, udev · L5: so sánh RHEL và Debian · L6: inode, link, ACL'],
+      [['inc'], '5 sự cố: tự đoán nguyên nhân trước rồi mới mở đáp án'],
+      [['lab'], 'Làm đầy inode rồi kiểm tra bằng `df -i`. Ghi đè giá trị sysctl bằng drop-in'],
+      [['lab', 'quiz'], 'Lab còn lại (gồm lab mô phỏng, `namei -l`, `setfacl`), quiz và 6 câu phỏng vấn'],
+      [['review'], 'Ôn các câu sai, cập nhật cheat sheet'],
+    ] },
+  { title: 'Dịch vụ và log', slug: 'services',
+    goal: 'Tự viết service và timer cho một app, có restart policy và log lưu bền.',
+    days: [
+      [['learn'], 'L1: loại unit, thứ tự `/etc` > `/run` > `/usr/lib`, drop-in, reset `ExecStart=`'],
+      [['learn'], 'L2: `Requires`, `Wants`, `After`, `network-online.target`, restart policy, `start-limit-hit`'],
+      [['learn'], 'L3: socket activation, timer và cron · L4: journald'],
+      [['learn', 'inc'], 'L5: rsyslog, logrotate, `lsof +L1` · L6: 6 bước debug, mã lỗi 203/217/200 · sự cố'],
+      [['lab'], 'Viết service có `Restart=on-failure`, cố tình làm crash để gặp `start-limit-hit`'],
+      [['lab', 'quiz'], 'Viết timer thay cho cron, chuyển journal sang lưu bền. Quiz và câu phỏng vấn'],
+      [['review'], 'Ôn tập'],
+    ] },
+  { title: 'Tiến trình và bộ nhớ', slug: 'processes',
+    goal: 'Giải thích được "load cao nhưng CPU rảnh", tự tạo OOM và đọc được log của nó.',
+    days: [
+      [['learn'], 'L1: trạng thái R/S/D/Z, signal, exit code 137 và 143, zombie'],
+      [['learn'], 'L2: scheduler, nice, PSI, `vmstat`/`pidstat` · L3: VSZ/RSS/PSS, page cache, swappiness'],
+      [['learn'], 'L4: OOM killer, `oom_score_adj` · L5: `MemoryMax`, `CPUQuota`, `LimitNOFILE`'],
+      [['learn', 'inc'], 'L6: sysctl, tuned, `strace`, `perf` · sự cố (lỗi "Too many open files", load 40 khi treo NFS)'],
+      [['lab'], 'Dùng `systemd-run --scope -p MemoryMax=` để tạo OOM, đọc `journalctl -k`'],
+      [['lab', 'quiz'], 'Lab còn lại và lab mô phỏng, quiz'],
+      [['review'], 'Ôn giai đoạn 1: làm lại quiz của 3 module, mục tiêu ≥ 8/10'],
+    ] },
+  { title: 'Mạng', slug: 'networking',
+    goal: 'Xử lý sự cố theo từng tầng, phân biệt lỗi refused với timeout.',
+    days: [
+      [['learn'], 'L1: `ip addr`/`route get`/`neigh`, MTU'],
+      [['learn'], 'L2: `nmcli` (Rocky), `netplan try` (Ubuntu) · L3: DNS, nsswitch, `getent` và `dig`, systemd-resolved'],
+      [['learn'], 'L4: bonding, bridge, VLAN · L5: netfilter, nftables, firewalld'],
+      [['learn', 'inc'], 'L6: debug theo tầng, trạng thái của `ss`, `tcpdump` · sự cố'],
+      [['lab'], 'Cho service bind vào 127.0.0.1 rồi tự tìm lỗi. Mở cổng bằng firewalld (`--permanent` rồi `--reload`)'],
+      [['lab', 'quiz'], 'Dùng `tcpdump` bắt một handshake TCP, lab mô phỏng, quiz'],
+      [['review'], 'Ôn tập'],
+    ] },
+  { title: 'Lưu trữ, LVM, RAID', slug: 'storage',
+    goal: 'Tạo VG/LV, mở rộng khi đang chạy, giả lập hỏng một đĩa RAID1 rồi thay đĩa.',
+    days: [
+      [['learn'], 'L1: đường đi của `write()`, `/dev/disk/by-*`, MBR và GPT'],
+      [['learn'], 'L2: mở rộng đĩa (`growpart`, `xfs_growfs`, `resize2fs`) · L3: XFS và ext4, fstab'],
+      [['learn'], 'L4: LVM (PV, VG, LV, snapshot, thin pool) · L5: mdadm RAID'],
+      [['learn', 'inc'], 'L6: `iostat`, `fio` · L7: NFS, autofs, iSCSI · sự cố'],
+      [['lab'], 'Tạo VG và LV trên 2 đĩa, mount qua fstab có `nofail`, chạy `lvextend -r` khi đang dùng'],
+      [['lab', 'quiz'], 'RAID1: đánh hỏng một đĩa, đọc `/proc/mdstat`, thay đĩa mới. Quiz'],
+      [['review'], 'Ôn tập'],
+    ] },
+  { title: 'Phần cứng và khởi động', slug: 'boot',
+    goal: 'Tự cứu được VM không boot được do fstab sai, trên cả Rocky và Ubuntu.',
+    days: [
+      [['learn'], 'L1: POST, firmware, BMC · L2: Secure Boot, GRUB2, `grubby`, `update-grub`'],
+      [['learn'], 'L3: kernel, initramfs, `dracut`, `lsinitrd` · L4: systemd là PID 1, `critical-chain`'],
+      [['learn', 'inc'], 'L5: rescue, emergency, `rd.break` · L6: cập nhật kernel, rollback, kdump · sự cố'],
+      [['lab'], 'Reset mật khẩu root trên Rocky (`rd.break`) và trên Ubuntu'],
+      [['lab'], 'Ghi sai fstab cho VM rơi vào emergency mode rồi tự cứu. Thêm tham số kernel'],
+      [['lab', 'quiz'], 'Rollback kernel, lab mô phỏng, quiz'],
+      [['review'], 'Ôn giai đoạn 2: làm lại quiz của 3 module và lab mô phỏng mà không xem lời giải'],
+    ] },
+  { title: 'Bảo mật', slug: 'security',
+    goal: 'Sửa lỗi 403 do nhãn SELinux mà không dùng `setenforce 0`.',
+    days: [
+      [['learn'], 'L1: passwd, shadow, sudo drop-in, `visudo -cf` · L2: PAM, authselect, faillock'],
+      [['learn'], 'L3: sshd (giá trị đầu tiên thắng, `sshd -T`, drop-in)'],
+      [['learn'], 'L4: SELinux (context, `semanage`, `restorecon`, `audit2why`), AppArmor'],
+      [['learn', 'inc'], 'L5: auditd, AIDE · L6: crypto policy, LUKS2, OpenSCAP · sự cố'],
+      [['lab'], 'Dùng `mv` chuyển web root để gây lỗi 403, sửa bằng `semanage fcontext` và `restorecon`'],
+      [['lab', 'quiz'], 'Tắt đăng nhập SSH bằng mật khẩu qua drop-in, kiểm tra bằng `sshd -T`. Viết rule auditd. Quiz'],
+      [['review'], 'Ôn tập'],
+    ] },
+  { title: 'Container và runtime', slug: 'containers',
+    goal: 'Tự dựng một "container" bằng `unshare` và cgroup.',
+    days: [
+      [['learn'], 'L1: container là một tiến trình, chuẩn OCI, các lớp engine và runtime'],
+      [['learn'], 'L2: containerd, CRI-O, Podman, Quadlet · L3: namespace, capability, seccomp, rootless'],
+      [['learn'], 'L4: cgroup v2 (`memory.max`, `memory.events`) · L5: overlayfs'],
+      [['learn', 'inc'], 'L6: mạng container (veth, bridge, CNI) · L7: CRI, `crictl` · sự cố'],
+      [['lab'], 'Dựng container bằng tay với `unshare` và cgroup. Mount overlayfs bằng tay'],
+      [['lab', 'quiz'], 'Podman rootless và `--userns=keep-id`, gây OOM để thấy exit 137. Quiz'],
+      [['review'], 'Ôn tập'],
+    ] },
+  { title: 'Ảo hoá và tổng ôn', slug: 'virtualization',
+    goal: 'Làm lại toàn bộ quiz, đạt ≥ 9/10 mỗi module.',
+    days: [
+      [['learn'], 'Các loại hypervisor, KVM, QEMU, libvirt'],
+      [['learn', 'inc'], 'virtio, passthrough, Proxmox, EC2 Nitro · sự cố'],
+      [['lab', 'quiz'], 'Lab ảo hoá (nếu máy hỗ trợ nested virtualization), quiz'],
+      [['review'], 'Tổng ôn: đọc lại toàn bộ sự cố của module 1–4'],
+      [['review'], 'Tổng ôn: đọc lại toàn bộ sự cố của module 5–9'],
+      [['quiz'], 'Thi thử: làm lại toàn bộ 90 câu quiz'],
+      [['review'], 'Ghi lại các câu sai, chụp snapshot VM, xuất file tiến độ'],
+    ] },
+  { title: 'Dự án: deploy Spring Boot kiểu production', slug: null,
+    goal: 'App chạy bằng systemd, SELinux enforcing, dữ liệu trên LV riêng, log lưu bền.',
+    days: [
+      [['project'], 'Đóng gói app thành jar, tạo user hệ thống riêng để chạy app'],
+      [['project'], 'Viết unit systemd: `Restart=on-failure`, `MemoryMax`, `LimitNOFILE`'],
+      [['project'], 'Tạo LV riêng cho dữ liệu, mount qua fstab có `nofail`'],
+      [['project'], 'Giữ SELinux enforcing, gán context cho thư mục app, mở cổng bằng firewalld'],
+      [['project'], 'Cấu hình journald lưu bền và logrotate cho log của app'],
+      [['project'], 'Cố tình gây lỗi (`kill -9`, đầy đĩa, sai context) rồi tự khắc phục'],
+      [['rest'], 'Nghỉ'],
+    ] },
+  { title: 'Dự án: chạy lại bằng Podman', slug: null,
+    goal: 'Cùng app đó chạy rootless bằng Podman Quadlet, có giới hạn bộ nhớ.',
+    days: [
+      [['project'], 'Viết Containerfile cho app, build image bằng Podman'],
+      [['project'], 'Chạy rootless với `--userns=keep-id` và volume `:Z`'],
+      [['project'], 'Viết Quadlet `.container`, quản lý bằng `systemctl --user`'],
+      [['project'], 'Đặt giới hạn bộ nhớ, tạo OOM, đọc `memory.events`'],
+      [['project'], 'Viết README ghi lại kiến trúc và các sự cố đã gặp'],
+      [['quiz'], 'Tự phỏng vấn: trả lời lại 54 câu phỏng vấn của 9 module'],
+      [['rest'], 'Tổng kết lộ trình'],
+    ] },
+];
+
+/* ---------- storage ---------- */
+const KEY = 'linux-roadmap.v1';
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY) || '{}');
+    return { done: s.done || {}, notes: s.notes || {}, start: s.start || '', off: s.off || [], hideDone: !!s.hideDone };
+  } catch { return { done: {}, notes: {}, start: '', off: [], hideDone: false }; }
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* ignore */ } }
+let state = load();
+
+/* ---------- dates ---------- */
+const DAY_MS = 864e5;
+function parseDate(s) { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }
+function fmt(d) { return `${d.getDate()}/${d.getMonth() + 1}`; }
+function toISO(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+function mondayOf(d) { const r = new Date(d); r.setDate(r.getDate() - ((r.getDay() + 6) % 7)); return r; }
+function todayIndex() {
+  if (!state.start) return null;
+  const now = new Date(); now.setHours(0, 0, 0, 0);
+  return Math.round((now - parseDate(state.start)) / DAY_MS);
+}
+function dateOf(w, d) {
+  if (!state.start) return null;
+  const r = parseDate(state.start); r.setDate(r.getDate() + w * 7 + d); return r;
+}
+
+/* ---------- rendering ---------- */
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const rich = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
+const chips = (types) => types.map((t) => `<span class="chip t-${t}">${TYPES[t]}</span>`).join('');
+const id = (w, d) => `${w}-${d}`;
+const TOTAL = WEEKS.length * 7;
+
+function renderLegend() {
+  document.getElementById('legend').innerHTML = Object.entries(TYPES)
+    .map(([t, label]) => `<span class="chip t-${t}${state.off.includes(t) ? ' off' : ''}" data-type="${t}" title="Bật/tắt hiển thị">${label}</span>`)
+    .join('');
+}
+
+function renderToday() {
+  const el = document.getElementById('today');
+  const idx = todayIndex();
+  if (idx === null) {
+    el.innerHTML = `<div class="eyebrow">Hôm nay</div><h2>Chưa chọn ngày bắt đầu</h2>
+      <p class="task">Chọn ngày bắt đầu ở trên để biết hôm nay cần học gì.</p>
+      <button class="primary" id="startToday">Bắt đầu tuần này</button>`;
+    return;
+  }
+  if (idx < 0) {
+    el.innerHTML = `<div class="eyebrow">Hôm nay</div><h2>Còn ${-idx} ngày nữa mới bắt đầu</h2>
+      <p class="task">Tranh thủ chuẩn bị VM trước nhé.</p>`;
+    return;
+  }
+  if (idx >= TOTAL) {
+    el.innerHTML = `<div class="eyebrow">Hôm nay</div><h2>Đã hết lộ trình</h2>
+      <p class="task">Xem lại các ngày chưa tick và làm bù.</p>`;
+    return;
+  }
+  const w = Math.floor(idx / 7), d = idx % 7;
+  const [types, text] = WEEKS[w].days[d];
+  const done = !!state.done[id(w, d)];
+  el.innerHTML = `<div class="eyebrow">Hôm nay · Tuần ${w} · ${DAY_NAMES[d]} ${fmt(dateOf(w, d))}</div>
+    <h2>${esc(WEEKS[w].title)}</h2>
+    <p class="task">${chips(types)} ${rich(text)}</p>
+    <button class="${done ? '' : 'primary'}" data-toggle="${id(w, d)}">${done ? 'Đã xong ✓ (bỏ đánh dấu)' : 'Đánh dấu đã xong'}</button>`;
+}
+
+function renderStats() {
+  const done = Object.values(state.done).filter(Boolean).length;
+  const pct = Math.round((done / TOTAL) * 100);
+  const idx = todayIndex();
+  let behind = '';
+  if (idx !== null && idx > 0) {
+    let miss = 0;
+    for (let i = 0; i < Math.min(idx, TOTAL); i++) if (!state.done[id(Math.floor(i / 7), i % 7)]) miss++;
+    behind = miss ? `<div class="stat-sub" style="color:var(--warn)">Đang trễ ${miss} ngày so với lịch</div>`
+                  : `<div class="stat-sub" style="color:var(--ok)">Đúng tiến độ</div>`;
+  }
+  const weeksDone = WEEKS.filter((_, w) => [0, 1, 2, 3, 4, 5, 6].every((d) => state.done[id(w, d)])).length;
+  document.getElementById('stats').innerHTML = `
+    <div class="stat-big">${pct}%</div>
+    <div class="bar"><i style="width:${pct}%"></i></div>
+    <div class="stat-sub">${done}/${TOTAL} ngày · ${weeksDone}/${WEEKS.length} tuần hoàn thành</div>
+    ${behind}`;
+}
+
+function renderWeeks() {
+  const idx = todayIndex();
+  const curW = idx !== null && idx >= 0 && idx < TOTAL ? Math.floor(idx / 7) : null;
+  const openSet = new Set([...document.querySelectorAll('details.week[open]')].map((e) => e.dataset.w));
+  const firstRender = !document.querySelector('details.week');
+  let html = '';
+  WEEKS.forEach((wk, w) => {
+    if (PHASES[w]) html += `<div class="phase">${PHASES[w]}</div>`;
+    const doneCount = wk.days.filter((_, d) => state.done[id(w, d)]).length;
+    const complete = doneCount === 7;
+    const open = firstRender ? (curW === null ? w === 0 : w === curW) : openSet.has(String(w));
+    const start = dateOf(w, 0), end = dateOf(w, 6);
+    const link = wk.slug ? ` · <a href="${SITE}${wk.slug}/" target="_blank" rel="noopener">Mở module ↗</a>` : '';
+    html += `<details class="card week${w === curW ? ' current' : ''}${complete ? ' complete' : ''}" data-w="${w}"${open ? ' open' : ''}>
+      <summary>
+        <div class="wk-num">${complete ? '✓' : 'T' + w}</div>
+        <div><div class="wk-title">Tuần ${w}: ${esc(wk.title)}</div>
+          <div class="wk-meta">${start ? fmt(start) + ' – ' + fmt(end) : ''}${link}</div></div>
+        <div class="wk-prog">${doneCount}/7<div class="bar" style="margin-top:4px"><i style="width:${(doneCount / 7) * 100}%"></i></div></div>
+      </summary>
+      <div class="wk-body">
+        <div class="wk-goal"><b>Kết quả cần đạt:</b> ${rich(wk.goal)}</div>
+        ${wk.days.map(([types, text], d) => {
+          const k = id(w, d), done = !!state.done[k];
+          const hidden = (state.hideDone && done) || types.every((t) => state.off.includes(t));
+          const dt = dateOf(w, d);
+          return `<label class="day${done ? ' done' : ''}${w * 7 + d === idx ? ' is-today' : ''}${hidden ? ' hidden' : ''}">
+            <input type="checkbox" data-toggle="${k}"${done ? ' checked' : ''}>
+            <div class="dname">${DAY_NAMES[d]}${dt ? `<div class="date">${fmt(dt)}</div>` : ''}</div>
+            <div class="dtext">${chips(types)} <span class="txt">${rich(text)}</span></div>
+          </label>`;
+        }).join('')}
+        <div class="notes-label">Ghi chú / cheat sheet của tuần</div>
+        <textarea data-notes="${w}" placeholder="Lệnh mới học, khi nào dùng, câu hay sai…">${esc(state.notes[w] || '')}</textarea>
+      </div>
+    </details>`;
+  });
+  document.getElementById('weeks').innerHTML = html;
+}
+
+function render() {
+  document.getElementById('start').value = state.start;
+  document.getElementById('hideDone').checked = state.hideDone;
+  renderLegend(); renderToday(); renderStats(); renderWeeks();
+}
+
+/* ---------- events ---------- */
+document.addEventListener('change', (e) => {
+  const k = e.target.dataset.toggle;
+  if (k) { state.done[k] = e.target.checked; save(); render(); }
+});
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-toggle]');
+  if (btn) { const k = btn.dataset.toggle; state.done[k] = !state.done[k]; save(); render(); return; }
+  const chip = e.target.closest('.legend .chip');
+  if (chip) {
+    const t = chip.dataset.type;
+    state.off = state.off.includes(t) ? state.off.filter((x) => x !== t) : [...state.off, t];
+    save(); render(); return;
+  }
+  if (e.target.id === 'startToday') { state.start = toISO(mondayOf(new Date())); save(); render(); }
+});
+let noteTimer;
+document.addEventListener('input', (e) => {
+  const w = e.target.dataset.notes;
+  if (w === undefined) return;
+  state.notes[w] = e.target.value;
+  clearTimeout(noteTimer); noteTimer = setTimeout(save, 300);
+});
+document.getElementById('start').addEventListener('change', (e) => {
+  state.start = e.target.value ? toISO(mondayOf(parseDate(e.target.value))) : '';
+  save(); render();
+});
+document.getElementById('hideDone').addEventListener('change', (e) => { state.hideDone = e.target.checked; save(); render(); });
+document.getElementById('exportBtn').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `linux-roadmap-${toISO(new Date())}.json`;
+  a.click(); URL.revokeObjectURL(a.href);
+});
+document.getElementById('importBtn').addEventListener('click', () => document.getElementById('importFile').click());
+document.getElementById('importFile').addEventListener('change', async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const s = JSON.parse(await f.text());
+    if (typeof s !== 'object' || !s.done) throw new Error();
+    state = { done: s.done || {}, notes: s.notes || {}, start: s.start || '', off: s.off || [], hideDone: !!s.hideDone };
+    save(); render();
+  } catch { alert('File không hợp lệ.'); }
+  e.target.value = '';
+});
+document.getElementById('resetBtn').addEventListener('click', () => {
+  if (confirm('Xoá toàn bộ tiến độ và ghi chú?')) { state = { done: {}, notes: {}, start: state.start, off: [], hideDone: false }; save(); render(); }
+});
+
+render();
+</script>
+</body>
+</html>
